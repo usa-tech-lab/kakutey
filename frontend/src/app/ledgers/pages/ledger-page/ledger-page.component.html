@@ -1,0 +1,54 @@
+<div class="ledger-container"
+  *ngIf="ledgerType !== 'expense' && ledgerType !== 'general' && ledgerType !== 'fixed-assets'">
+  <div class="header-with-search">
+    <h3>{{ filteredLedger()?.account_name || '帳票' }}</h3>
+    <div class="search-input-group">
+      <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="帳簿を検索（摘要、金額など）">
+      <span class="material-icons search-icon">search</span>
+    </div>
+  </div>
+
+  <div class="warning-alert" *ngIf="filteredLedger() && !isYearClosed">
+    ⚠️ 前年度の決算が完了していないため、期首残高が反映されていません。
+  </div>
+
+  <table class="ledger-table" *ngIf="filteredLedger()">
+    <thead>
+      <tr>
+        <th>日付</th>
+        <th>摘要</th>
+        <th>借方 (収入/入金)</th>
+        <th>貸方 (支出/出金)</th>
+        <th>差引残高</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="opening-balance-row">
+        <td>{{ currentYearStart }}</td>
+        <td>期首残高</td>
+        <td></td>
+        <td></td>
+        <td>{{ filteredLedger()!.opening_balance | number }}</td>
+      </tr>
+      <tr *ngFor="let line of filteredLedger()!.lines">
+        <td>{{ line.date }}</td>
+        <td>{{ line.description }}</td>
+        <td>{{ line.debit > 0 ? (line.debit | number) : '' }}</td>
+        <td>{{ line.credit > 0 ? (line.credit | number) : '' }}</td>
+        <td>{{ line.balance | number }}</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">合計</td>
+        <td>{{ filteredLedger()!.total_debit | number }}</td>
+        <td>{{ filteredLedger()!.total_credit | number }}</td>
+        <td>{{ filteredLedger()!.balance | number }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<app-expense-book *ngIf="ledgerType === 'expense'"></app-expense-book>
+<app-general-ledger *ngIf="ledgerType === 'general'"></app-general-ledger>
+<app-fixed-asset-ledger *ngIf="ledgerType === 'fixed-assets'"></app-fixed-asset-ledger>

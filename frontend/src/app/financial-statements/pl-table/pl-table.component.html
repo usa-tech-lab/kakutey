@@ -1,0 +1,26 @@
+<div class="pl-container">
+  <table class="fs-table">
+    <thead>
+      <tr>
+        <th colspan="2" class="main-header">損益計算書</th>
+      </tr>
+      <tr>
+        <th>勘定科目</th>
+        <th class="amount-col">金額</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of data.items; track (item.account_id || item.account_name)) {
+        <tr class="item-row"
+            [class.section-header]="item.is_abstract && !item.is_total"
+            [class.summary-item]="item.is_abstract"
+            [class.total-row]="item.is_total">
+          <td [style.padding-left.px]="(item.relative_depth || 0) * 16 + 12">{{ item.account_name }}</td>
+          <td class="amount-col" [class.negative]="item.amount < 0">
+            {{ getCurrency(item.amount) }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

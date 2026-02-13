@@ -1,0 +1,82 @@
+<div class="bs-container">
+  <div class="bs-side assets-side">
+    <table class="fs-table">
+      <thead>
+        <tr>
+          <th colspan="2" class="side-header">資産の部</th>
+        </tr>
+        <tr>
+          <th>科目</th>
+          <th class="amount-col">金額</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of assetSections; track section.category) {
+          @for (item of section.items; track (item.account_id || item.account_name)) {
+            <tr class="item-row" 
+                [class.summary-item]="item.is_abstract"
+                [class.total-row]="item.is_total">
+              <td [style.padding-left.px]="(item.relative_depth || 0) * 16 + 12">{{ item.account_name }}</td>
+              <td class="amount-col" [class.negative]="item.amount < 0">{{ getCurrency(item.amount) }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bs-side liabilities-equity-side">
+    <!-- 負債の部 -->
+    <table class="fs-table">
+      <thead>
+        <tr>
+          <th colspan="2" class="side-header">負債の部</th>
+        </tr>
+        <tr>
+          <th>科目</th>
+          <th class="amount-col">金額</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of liabilitySections; track section.category) {
+          @for (item of section.items; track (item.account_id || item.account_name)) {
+            <tr class="item-row" 
+                [class.summary-item]="item.is_abstract"
+                [class.total-row]="item.is_total">
+              <td [style.padding-left.px]="(item.relative_depth || 0) * 16 + 12">{{ item.account_name }}</td>
+              <td class="amount-col" [class.negative]="item.amount < 0">{{ getCurrency(item.amount) }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    <!-- 純資産の部 -->
+    <table class="fs-table equity-table">
+      <thead>
+        <tr>
+          <th colspan="2" class="side-header">純資産の部</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (section of equitySections; track section.category) {
+          @for (item of section.items; track (item.account_id || item.account_name)) {
+            <tr class="item-row" 
+                [class.summary-item]="item.is_abstract"
+                [class.total-row]="item.is_total">
+              <td [style.padding-left.px]="(item.relative_depth || 0) * 16 + 12">{{ item.account_name }}</td>
+              <td class="amount-col" [class.negative]="item.amount < 0">{{ getCurrency(item.amount) }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    @if (!data.is_balanced) {
+      <div class="imbalance-warning">
+        <mat-icon>warning</mat-icon>
+        <span>警告: 貸借が一致していません。</span>
+      </div>
+    }
+  </div>
+</div>

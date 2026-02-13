@@ -1,0 +1,17 @@
+# Security sensitive files
+.env
+.env.*
+*.key
+*.pem
+*.cert
+*.pfx
+
+# Heavy dependency directories
+node_modules/
+venv/
+.venv/
+__pycache__/
+
+# Git history
+.git/
+

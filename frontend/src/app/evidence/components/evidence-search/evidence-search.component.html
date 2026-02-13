@@ -1,0 +1,61 @@
+<div class="search-container">
+  <h3>証跡検索</h3>
+  <div class="search-filters">
+    <div class="filter-group">
+      <label>タグ:</label>
+      <input type="text" [(ngModel)]="searchTag" (keyup.enter)="search()" placeholder="タグで検索">
+    </div>
+    <div class="filter-group">
+      <label>表示名:</label>
+      <input type="text" [(ngModel)]="searchName" (keyup.enter)="search()" placeholder="表示名で検索">
+    </div>
+    <button (click)="search()" class="btn-search">検索</button>
+  </div>
+
+  <div class="results-container">
+    <div *ngFor="let ev of results" class="evidence-card">
+      <div class="ev-thumbnail" (click)="previewEvidence(ev)">
+        <img [src]="evidenceService.getThumbnailUrl(ev.entity_id)" alt="thumbnail" loading="lazy">
+      </div>
+      <div class="ev-info">
+        <span class="ev-name">{{ ev.display_name }}</span>
+        <span class="ev-type">{{ ev.file_type }}</span>
+      </div>
+      <div class="ev-tags">
+        <span *ngFor="let t of ev.tags" class="tag">{{ t.name }}</span>
+      </div>
+      <div class="ev-actions">
+        <div class="tag-add">
+          <input type="text" #tagInput placeholder="タグ追加" (keyup.enter)="addTag(ev, tagInput.value); tagInput.value=''">
+          <button (click)="addTag(ev, tagInput.value); tagInput.value=''">追加</button>
+        </div>
+        <div class="action-buttons">
+          <button (click)="previewEvidence(ev)" class="btn-preview">プレビュー</button>
+          <button (click)="viewDetail(ev)" class="btn-detail">詳細</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="selectedEvidence" class="detail-overlay">
+    <div class="detail-modal">
+      <h4>証跡詳細: {{ selectedEvidence.display_name }}</h4>
+      <button (click)="selectedEvidence = null" class="btn-close">閉じる</button>
+      
+      <div class="detail-content">
+        <p>ファイルID: {{ selectedEvidence.file_id }}</p>
+        <p>形式: {{ selectedEvidence.file_type }}</p>
+        <div class="linked-journals">
+          <h5>紐付いている仕訳</h5>
+          <ul>
+            <li *ngFor="let j of selectedEvidence.linked_journals">
+              <a [routerLink]="['/journals']">
+                {{ j.journal_date }} - {{ j.entity_id }} (Rev: {{ j.revision }})
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

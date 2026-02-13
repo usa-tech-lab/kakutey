@@ -1,0 +1,12 @@
+<div class="year-selector" *ngIf="fiscalYearService.fiscalYearInfo$ | async as info">
+  <label for="year-select">年度:</label>
+  <div class="selector-controls">
+    <button (click)="addYear('backward')" class="btn-add" title="前年度を追加">◀-</button>
+    <select id="year-select" [ngModel]="fiscalYearService.currentYear$ | async" (ngModelChange)="onYearChange($event)">
+      <option *ngFor="let fy of info.available_years" [value]="fy.year">
+        {{ fy.year }}年度 ({{ fy.status === 'closed' ? '決算済' : '未決算' }})
+      </option>
+    </select>
+    <button (click)="addYear('forward')" class="btn-add" title="翌年度を追加">+▶</button>
+  </div>
+</div>

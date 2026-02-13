@@ -1,0 +1,97 @@
+<div class="draft-entry-card">
+  <div class="entry-header">
+    <span class="entry-number">仕訳 #{{ entryIndex + 1 }}</span>
+    <span class="balance-status" [class.balanced]="isBalanced" [class.unbalanced]="!isBalanced && totalDebit > 0">
+      {{ isBalanced ? 'バランス一致' : (totalDebit > 0 ? '貸借不一致' : '') }}
+    </span>
+    <button type="button" (click)="onRemove()" class="btn-remove-entry" title="この仕訳を削除">×</button>
+  </div>
+
+  <form [formGroup]="entryForm">
+    <div class="header-row">
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" formControlName="date">
+      </div>
+      <div class="form-group description-group">
+        <label>摘要</label>
+        <input type="text" formControlName="description" placeholder="摘要を入力">
+      </div>
+    </div>
+
+    <div class="lines-container">
+      <div class="side-container debit-side">
+        <h4>借方</h4>
+        <div formArrayName="lines">
+          <div *ngFor="let line of lines.controls; let i=index">
+            <div [formGroupName]="i" *ngIf="line.get('side')?.value === 'debit'" class="line-row">
+              <div class="account-input-group">
+                <input type="text" placeholder="勘定科目を選択" formControlName="account_search" [matAutocomplete]="auto">
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayAccount.bind(this)"
+                  (optionSelected)="onAccountSelected($event.option.value, i)">
+                  <mat-option *ngFor="let acc of filteredAccounts[i] | async" [value]="acc">
+                    <span class="acc-name">{{acc.name}}</span>
+                    <span class="parent-name" *ngIf="getParentName(acc)"> ({{getParentName(acc)}})</span>
+                  </mat-option>
+                </mat-autocomplete>
+              </div>
+              <input type="number" formControlName="amount" placeholder="金額" class="amount-input">
+              <button type="button" (click)="removeLine(i)" class="btn-remove">×</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" (click)="addLine('debit')" class="btn-add">借方行追加</button>
+      </div>
+
+      <div class="side-container credit-side">
+        <h4>貸方</h4>
+        <div formArrayName="lines">
+          <div *ngFor="let line of lines.controls; let i=index">
+            <div [formGroupName]="i" *ngIf="line.get('side')?.value === 'credit'" class="line-row">
+              <div class="account-input-group">
+                <input type="text" placeholder="勘定科目を選択" formControlName="account_search" [matAutocomplete]="auto">
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayAccount.bind(this)"
+                  (optionSelected)="onAccountSelected($event.option.value, i)">
+                  <mat-option *ngFor="let acc of filteredAccounts[i] | async" [value]="acc">
+                    <span class="acc-name">{{acc.name}}</span>
+                    <span class="parent-name" *ngIf="getParentName(acc)"> ({{getParentName(acc)}})</span>
+                  </mat-option>
+                </mat-autocomplete>
+              </div>
+              <input type="number" formControlName="amount" placeholder="金額" class="amount-input">
+              <button type="button" (click)="removeLine(i)" class="btn-remove">×</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" (click)="addLine('credit')" class="btn-add">貸方行追加</button>
+      </div>
+    </div>
+
+    <div class="summary-container">
+      <div class="summary-item">
+        <span>借方合計:</span>
+        <span class="amount">{{ totalDebit | number }}</span>
+      </div>
+      <div class="summary-item">
+        <span>貸方合計:</span>
+        <span class="amount">{{ totalCredit | number }}</span>
+      </div>
+    </div>
+
+    <div class="evidence-container" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)" [class.dragging]="isDragging">
+      <h4>証跡添付</h4>
+      <input type="file" (change)="onFileSelected($event)" #fileInput style="display: none">
+      <button type="button" (click)="fileInput.click()" class="btn-upload">ファイルを選択</button>
+      <ul class="evidence-list">
+        <li *ngFor="let ev of uploadedEvidences; let i = index">
+          <div class="evidence-thumbnail">
+            <img [src]="getThumbnailUrl(ev.entity_id)" alt="thumbnail">
+          </div>
+          <span class="evidence-name">{{ ev.display_name }} ({{ ev.file_type }})</span>
+          <button type="button" (click)="removeEvidence(i)" class="btn-remove-evidence">×</button>
+        </li>
+      </ul>
+    </div>
+  </form>
+</div>

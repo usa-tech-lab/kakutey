@@ -1,0 +1,46 @@
+<div class="draft-editor-container">
+  <div class="editor-header">
+    <h3>{{ draftId ? '下書き編集' : '新規下書き' }}</h3>
+    <button (click)="onBack()" class="btn-back">戻る</button>
+  </div>
+
+  <div class="draft-meta">
+    <div class="form-group">
+      <label>タイトル</label>
+      <input type="text" [(ngModel)]="title" placeholder="下書きのタイトル（例：月末仕訳）">
+    </div>
+    <div class="form-group description-group">
+      <label>説明</label>
+      <input type="text" [(ngModel)]="description" placeholder="説明（任意）">
+    </div>
+  </div>
+
+  <div class="entries-section">
+    <div class="entries-header">
+      <span class="entry-count">仕訳エントリ: {{ entries.length }}件</span>
+      <button (click)="addEntry()" class="btn-add-entry">仕訳追加</button>
+    </div>
+
+    <div *ngIf="entries.length === 0" class="empty-entries">
+      <p>仕訳エントリがありません。「仕訳追加」ボタンから追加してください。</p>
+    </div>
+
+    <app-draft-entry-form
+      *ngFor="let entry of entries; let i = index"
+      [entryData]="entry.id ? entry : null"
+      [entryIndex]="i"
+      (remove)="removeEntry(i)">
+    </app-draft-entry-form>
+  </div>
+
+  <div class="editor-actions">
+    <button (click)="onBack()" class="btn-cancel">キャンセル</button>
+    <button (click)="onSave()" class="btn-save" [disabled]="saving || confirming || !title.trim()">
+      {{ saving ? '保存中...' : '保存' }}
+    </button>
+    <button (click)="onConfirm()" class="btn-confirm"
+      [disabled]="saving || confirming || !draftId || entries.length === 0">
+      {{ confirming ? '確定中...' : '確定' }}
+    </button>
+  </div>
+</div>

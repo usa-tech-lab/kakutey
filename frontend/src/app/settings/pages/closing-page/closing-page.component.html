@@ -1,0 +1,18 @@
+<div class="closing-container">
+  <h3>決算処理</h3>
+  <div class="info-box">
+    <p>現在の選択年度: <strong>{{ fiscalYearService.currentYear$ | async }}年度</strong></p>
+  </div>
+
+  <div class="actions">
+    <button (click)="execute()" class="btn-execute" [disabled]="yearStatus === 'closed'">決算実行 (年度末締め・繰越)</button>
+    <button (click)="reopen()" class="btn-reopen" [disabled]="yearStatus === 'open'">決算取り消し (再開)</button>
+  </div>
+
+  <div class="description">
+    <ul>
+      <li><strong>決算実行</strong>: 今年度の各勘定科目の期末残高を計算し、次年度の期首残高として保存します。</li>
+      <li><strong>決算取り消し</strong>: 年度を「未決算」の状態に戻します。</li>
+    </ul>
+  </div>
+</div>

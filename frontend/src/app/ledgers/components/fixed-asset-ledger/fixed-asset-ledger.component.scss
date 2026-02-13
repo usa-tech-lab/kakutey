@@ -1,0 +1,240 @@
+.fixed-asset-container {
+  padding: 20px;
+
+  .header-with-search {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    h3 {
+      margin: 0;
+      color: #333;
+    }
+  }
+
+  .unlinked-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+
+    .alert-icon {
+      font-size: 1.2rem;
+    }
+  }
+
+  .registration-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+    h4 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: #333;
+      font-size: 1.1rem;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: flex-end;
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+
+        label {
+          font-size: 0.85rem;
+          color: #666;
+          font-weight: bold;
+        }
+
+        input,
+        select {
+          padding: 8px 12px;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          font-size: 0.9rem;
+          min-width: 150px;
+        }
+      }
+
+      .form-group-wide {
+        flex-basis: 100%;
+      }
+
+      .btn-save {
+        padding: 8px 25px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.2s;
+
+        &:hover {
+          background: #2980b9;
+        }
+
+        &:disabled {
+          background: #adb5bd;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+
+  .asset-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+    th,
+    td {
+      border: 1px solid #eee;
+      padding: 12px;
+      text-align: right;
+    }
+
+    th {
+      background: #f1f3f5;
+      color: #495057;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    td:first-child {
+      text-align: left;
+    }
+
+    .btn-delete {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+      &:hover {
+        background: #c0392b;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+
+      &:disabled {
+        background: #adb5bd;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+    }
+
+    .dep-journal-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #e9ecef;
+      color: #666;
+      text-align: center;
+
+      &.has-links {
+        background: #d4edda;
+        color: #155724;
+        font-weight: bold;
+      }
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    .dep-detail-row td {
+      background: #fafafa;
+      padding: 0;
+    }
+
+    .dep-detail-panel {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.85rem;
+
+      b {
+        display: block;
+        margin-bottom: 6px;
+        color: #495057;
+      }
+
+      .dep-linked-item,
+      .dep-candidate-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 10px;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        margin-bottom: 4px;
+      }
+
+      .dep-no-candidates {
+        color: #999;
+        padding: 6px 10px;
+      }
+
+      .btn-link {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 3px 10px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 0.8rem;
+
+        &:hover { background: #218838; }
+        &:disabled { background: #adb5bd; cursor: not-allowed; }
+      }
+
+      .btn-unlink {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 3px 10px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 0.8rem;
+
+        &:hover { background: #c82333; }
+        &:disabled { background: #adb5bd; cursor: not-allowed; }
+      }
+    }
+  }
+}

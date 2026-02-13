@@ -1,0 +1,77 @@
+<div class="journal-list-container">
+  <div class="header-with-search">
+    <h3>仕訳帳</h3>
+    <div class="search-input-group">
+      <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+        placeholder="仕訳を検索（摘要、科目、金額など）">
+      <span class="material-icons search-icon">search</span>
+    </div>
+  </div>
+  <table class="journal-table">
+    <thead>
+      <tr>
+        <th>日付</th>
+        <th>借方勘定科目</th>
+        <th>借方金額</th>
+        <th>貸方勘定科目</th>
+        <th>貸方金額</th>
+        <th>摘要</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let j of filteredJournals()">
+        <tr *ngFor="let pair of getLinePairs(j); let i=index; let first=first">
+          <!-- 日付 (1行目のみ) -->
+          <td *ngIf="first" [attr.rowspan]="getLinePairs(j).length">{{ j.journal_date }}</td>
+
+          <!-- 借方 -->
+          <td>{{ pair.debit ? (accountsMap[pair.debit.account_id] || pair.debit.account_id) : '' }}</td>
+          <td>{{ pair.debit ? (pair.debit.amount | number) : '' }}</td>
+
+          <!-- 貸方 -->
+          <td>{{ pair.credit ? (accountsMap[pair.credit.account_id] || pair.credit.account_id) : '' }}</td>
+          <td>{{ pair.credit ? (pair.credit.amount | number) : '' }}</td>
+
+          <!-- 摘要 (1行目のみ) -->
+          <td *ngIf="first" [attr.rowspan]="getLinePairs(j).length">{{ j.description }}</td>
+
+          <!-- 操作 (1行目のみ) -->
+          <td *ngIf="first" [attr.rowspan]="getLinePairs(j).length" class="actions-cell">
+            <button (click)="previewEvidence(j)" class="btn-preview" *ngIf="j.evidence_ids.length > 0"
+              [disabled]="loadingEvidenceId() === j.entity_id">
+              {{ loadingEvidenceId() === j.entity_id ? '読込中...' : '証跡' }}
+            </button>
+            <button (mousedown)="editJournal(j)" class="btn-edit" [disabled]="isClosed$ | async">編集</button>
+            <button (click)="viewHistory(j)" class="btn-history">履歴</button>
+            <button (click)="deleteJournal(j.entity_id)" class="btn-delete" [disabled]="isClosed$ | async">削除</button>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+
+  <div *ngIf="selectedHistory" class="history-overlay">
+    <div class="history-modal">
+      <h4>変更履歴 (Entity ID: {{ selectedEntityId }})</h4>
+      <button (click)="selectedHistory = null" class="btn-close">閉じる</button>
+      <div class="history-list">
+        <div *ngFor="let h of selectedHistory" class="history-item">
+          <div class="history-header">
+            <span>リビジョン: {{ h.revision }}</span>
+            <span>日付: {{ h.journal_date }}</span>
+            <button (click)="restore(h.revision)" class="btn-restore" [disabled]="isClosed$ | async">この内容で復元</button>
+          </div>
+          <div class="history-description" *ngIf="h.description">摘要: {{ h.description }}</div>
+          <table class="mini-table">
+            <tr *ngFor="let l of h.lines">
+              <td>{{ l.side === 'debit' ? '借' : '貸' }}</td>
+              <td>{{ accountsMap[l.account_id] || l.account_id }}</td>
+              <td>{{ l.amount | number }}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

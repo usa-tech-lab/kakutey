@@ -1,0 +1,47 @@
+# Dependency directories
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Build directories
+dist/
+build/
+out/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database and logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.tmp
+
+# Evidence uploads
+uploads/
+backend/uploads/
+
+# Sensitive files
+.env
+*.pem
+*.key
+*.pfx
+*.cert
+
+# AI tool configurations
+.agent/
+.claude/
+.gemini/
+.kiro/
+CLAUDE.md
+GEMINI.md

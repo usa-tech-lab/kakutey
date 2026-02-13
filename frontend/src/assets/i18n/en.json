@@ -1,0 +1,85 @@
+{
+  "SIDEBAR": {
+    "JOURNALS": "Journals",
+    "CASH_BOOK": "Cash Book",
+    "DEPOSIT_BOOK": "Deposit Book",
+    "EXPENSE_BOOK": "Expense Book",
+    "FIXED_ASSETS": "Fixed Assets",
+    "GENERAL_LEDGER": "General Ledger",
+    "FINANCIAL_STATEMENTS": "Financial Statements",
+    "EVIDENCE_SEARCH": "Evidence Search",
+    "ACCOUNT_SETTINGS": "Account Settings",
+    "COMPANY_INFO": "Company Info",
+    "CLOSING": "Closing",
+    "EXPORT": "Data Export",
+    "JOURNAL_HISTORY": "Journal History",
+    "PL": "Profit and Loss Statement",
+    "BS": "Balance Sheet"
+  },
+  "EXPORT": {
+    "TITLE": "Data Export",
+    "DESCRIPTION": "Export all fiscal year data in a human-readable folder structure. Reports are saved as Excel files, and evidence files are renamed and organized appropriately.",
+    "EXECUTE": "Execute Export",
+    "RUNNING": "Exporting...",
+    "SUCCESS": "Export completed successfully.",
+    "PATH": "Output path:",
+    "OPEN_FOLDER": "Open Folder"
+  },
+  "PAGES": {
+    "HOME": {
+      "TITLE": "App works !",
+      "GO_TO_DETAIL": "Go to Detail"
+    },
+    "DETAIL": {
+      "TITLE": "Detail page !",
+      "BACK_TO_HOME": "Back to Home"
+    }
+  },
+  "SETTINGS": {
+    "COMPANY": {
+      "TITLE": "Company Settings",
+      "NAME": "Company Name",
+      "REGISTRATION_NUMBER": "Registration Number",
+      "FISCAL_START_MONTH": "Fiscal Year Start Month",
+      "SAVE_SUCCESS": "Company settings saved",
+      "SAVE_ERROR": "Failed to save settings"
+    },
+    "ACCOUNTS": {
+      "TITLE": "Account Settings",
+      "ADD_NEW": "Add Account",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "CONFIRM_DELETE": "Are you sure you want to delete this account?",
+      "SAVE_SUCCESS": "Account saved successfully",
+      "SAVE_ERROR": "Failed to save",
+      "DELETE_SUCCESS": "Account deleted successfully",
+      "FORM": {
+        "CODE": "Code",
+        "NAME": "Name",
+        "CATEGORY": "Category",
+        "REPORT_CATEGORY": "Report Category",
+        "PARENT": "Parent Account",
+        "IS_ABSTRACT": "Summary Only (No Journals)",
+        "ORDER": "Order"
+      },
+      "CATEGORIES": {
+        "ASSET": "Asset",
+        "LIABILITY": "Liability",
+        "EQUITY": "Equity",
+        "REVENUE": "Revenue",
+        "EXPENSE": "Expense"
+      },
+      "TABLE": {
+        "CODE": "Code",
+        "NAME": "Name",
+        "CATEGORY": "Category",
+        "REPORT_CATEGORY": "Report Category",
+        "ORDER": "Order",
+        "ACTIONS": "Actions"
+      }
+    },
+    "COMMON": {
+      "SAVE": "Save"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<div class="page-container">
+  <div class="header-row">
+    <h1>{{ pageType() === 'PL' ? '損益計算書' : '貸借対照表' }}</h1>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="content-area">
+    @if (loading()) {
+      <div class="loading-overlay">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="error-message">
+        {{ error() }}
+      </div>
+    }
+
+    @if (!loading() && !error()) {
+      @if (pageType() === 'PL' && plData()) {
+        <app-pl-table [data]="plData()!"></app-pl-table>
+      } @else if (pageType() === 'BS' && bsData()) {
+        <app-bs-table [data]="bsData()!"></app-bs-table>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,125 @@
+<div class="fixed-asset-container">
+  <div class="header-with-search">
+    <h3>固定資産台帳</h3>
+    <div class="search-input-group">
+      <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+        placeholder="資産を検索（名前、取得日、金額など）">
+      <span class="material-icons search-icon">search</span>
+    </div>
+  </div>
+
+  <div class="unlinked-alert" *ngIf="candidates.length > 0">
+    <span class="material-icons alert-icon">warning</span>
+    <span>固定資産台帳に未登録の取得仕訳が <b>{{ candidates.length }}件</b> あります。下記フォームから登録してください。</span>
+  </div>
+
+  <div class="registration-card">
+    <h4>新規資産登録</h4>
+    <form [formGroup]="assetForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <div class="form-group form-group-wide">
+          <label>取得仕訳（候補から選択すると自動入力されます）</label>
+          <select (change)="onCandidateSelect($event)" [disabled]="isClosed$ | async">
+            <option value="">-- 仕訳を選択（任意） --</option>
+            <option *ngFor="let c of candidates" [value]="c.journal_entity_id">
+              {{ c.date }} ｜ {{ c.account_name }}: {{ c.description }} ｜ {{ c.amount | number }}円
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>資産名</label>
+          <input type="text" formControlName="name" placeholder="例：MacBook Pro">
+        </div>
+        <div class="form-group">
+          <label>取得日</label>
+          <input type="date" formControlName="acquisition_date">
+        </div>
+        <div class="form-group">
+          <label>取得価額</label>
+          <input type="number" formControlName="acquisition_cost">
+        </div>
+        <div class="form-group">
+          <label>耐用年数</label>
+          <input type="number" formControlName="useful_life">
+        </div>
+        <div class="form-group">
+          <label>償却方法</label>
+          <select formControlName="depreciation_method">
+            <option value="straight_line">定額法</option>
+            <option value="declining_balance">定率法</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" [disabled]="(isClosed$ | async) || !assetForm.valid" class="btn-save">登録</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <table class="asset-table">
+    <thead>
+      <tr>
+        <th>資産名</th>
+        <th>取得日</th>
+        <th>取得価額</th>
+        <th>耐用年数</th>
+        <th>償却方法</th>
+        <th>当期償却費</th>
+        <th>償却累計額</th>
+        <th>期末帳簿価額</th>
+        <th>償却仕訳</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let a of filteredAssets()">
+        <tr>
+          <td>{{ a.name }}</td>
+          <td>{{ a.acquisition_date }}</td>
+          <td>{{ a.acquisition_cost | number }}</td>
+          <td>{{ a.useful_life }}</td>
+          <td>{{ a.depreciation_method === 'straight_line' ? '定額法' : '定率法' }}</td>
+          <td>{{ a.dep?.depreciation_expense | number }}</td>
+          <td>{{ a.dep?.accumulated_depreciation | number }}</td>
+          <td>{{ a.dep?.book_value | number }}</td>
+          <td>
+            <span class="dep-journal-badge" [class.has-links]="a.depreciation_journals.length > 0"
+              (click)="toggleDepCandidates(a.entity_id)">
+              {{ a.depreciation_journals.length }}件
+            </span>
+          </td>
+          <td>
+            <button class="btn-delete" (click)="deleteAsset(a.entity_id)"
+              [disabled]="(isClosed$ | async) || a.depreciation_journals.length > 0"
+              [title]="a.depreciation_journals.length > 0 ? '償却仕訳を先に解除してください' : ''">削除</button>
+          </td>
+        </tr>
+        <!-- Depreciation journal details row -->
+        <tr *ngIf="showDepCandidates === a.entity_id" class="dep-detail-row">
+          <td colspan="10">
+            <div class="dep-detail-panel">
+              <div *ngIf="a.depreciation_journals.length > 0" class="dep-linked-section">
+                <b>紐づけ済み償却仕訳:</b>
+                <div *ngFor="let dj of a.depreciation_journals" class="dep-linked-item">
+                  <span>{{ dj.date }} {{ dj.description }} {{ dj.amount | number }}円</span>
+                  <button class="btn-unlink" (click)="unlinkDepreciation(a.entity_id, dj.journal_entity_id)"
+                    [disabled]="isJournalInClosedFy(dj.date)">解除</button>
+                </div>
+              </div>
+              <div class="dep-candidates-section">
+                <b>紐づけ候補:</b>
+                <div *ngIf="depCandidatesForAsset[a.entity_id]?.length === 0" class="dep-no-candidates">
+                  候補なし
+                </div>
+                <div *ngFor="let dc of depCandidatesForAsset[a.entity_id]" class="dep-candidate-item">
+                  <span>{{ dc.date }} {{ dc.description }} {{ dc.amount | number }}円</span>
+                  <button class="btn-link" (click)="linkDepreciation(a.entity_id, dc.journal_entity_id)"
+                    [disabled]="isJournalInClosedFy(dc.date)">紐づけ</button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+</div>

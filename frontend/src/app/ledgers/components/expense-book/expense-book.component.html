@@ -1,0 +1,33 @@
+<div class="expense-book-container">
+  <div class="header-with-search">
+    <h3>経費帳</h3>
+    <div class="search-input-group">
+      <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="経費を検索（科目名、摘要、金額など）">
+      <span class="material-icons search-icon">search</span>
+    </div>
+  </div>
+  <div *ngIf="filteredExpenseBook()" class="expense-groups">
+    <div *ngFor="let group of filteredExpenseBook().groups" class="expense-group">
+      <h4>{{ group.account_name }} (合計: {{ group.total_amount | number }})</h4>
+      <table class="expense-table">
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>摘要</th>
+            <th>金額</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let line of group.lines">
+            <td>{{ line.date }}</td>
+            <td>{{ line.description }}</td>
+            <td class="amount">{{ line.debit | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grand-total">
+        総合計: {{ filteredExpenseBook().grand_total | number }}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<div class="draft-list-container">
+  <div class="header-with-search">
+    <h3>下書き一覧</h3>
+    <div class="header-actions">
+      <div class="search-input-group">
+        <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)"
+          placeholder="下書きを検索">
+        <span class="material-icons search-icon">search</span>
+      </div>
+      <button (click)="onNewDraft()" class="btn-new-draft">新規下書き</button>
+    </div>
+  </div>
+
+  <div *ngIf="filteredDrafts().length === 0" class="empty-state">
+    <p>下書きはありません。「新規下書き」ボタンから作成できます。</p>
+  </div>
+
+  <table *ngIf="filteredDrafts().length > 0" class="draft-table">
+    <thead>
+      <tr>
+        <th>タイトル</th>
+        <th>説明</th>
+        <th>仕訳数</th>
+        <th>更新日時</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let d of filteredDrafts()">
+        <td class="title-cell">{{ d.title }}</td>
+        <td>{{ d.description || '-' }}</td>
+        <td class="count-cell">{{ d.entry_count }}件</td>
+        <td class="date-cell">{{ formatDate(d.updated_at) }}</td>
+        <td class="actions-cell">
+          <button (click)="onEditDraft(d.id)" class="btn-edit">編集</button>
+          <button (click)="onConfirmDraft(d.id)" class="btn-confirm" [disabled]="d.entry_count === 0">確定</button>
+          <button (click)="onDeleteDraft(d.id)" class="btn-delete">削除</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

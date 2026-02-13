@@ -1,0 +1,137 @@
+<div class="settings-container">
+    <section class="settings-section">
+        <div class="header-with-search">
+            <h3>{{ 'SETTINGS.ACCOUNTS.TITLE' | translate }}</h3>
+            <div class="header-actions">
+                <div class="search-input-group">
+                    <input type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="科目を検索（名前、コード、区分など）">
+                    <span class="material-icons search-icon">search</span>
+                </div>
+                <button class="btn-add" (click)="onAdd()" *ngIf="!showForm" [disabled]="isClosed$ | async">
+                    {{ 'SETTINGS.ACCOUNTS.ADD_NEW' | translate }}
+                </button>
+            </div>
+        </div>
+
+        <!-- 警告メッセージ -->
+        <div class="warning-container" *ngIf="!hasCashAccount || !hasDepositAccount">
+            <div class="warning-item" *ngIf="!hasCashAccount">
+                <span class="material-icons">warning</span>
+                <p>「現金」科目が登録されていないため、現金出納帳が正しく出力されません。</p>
+            </div>
+            <div class="warning-item" *ngIf="!hasDepositAccount">
+                <span class="material-icons">warning</span>
+                <p>「普通預金」科目が登録されていないため、預金出納帳が正しく出力されません。</p>
+            </div>
+        </div>
+
+        <!-- フォームセクション -->
+        <div class="account-form-card" *ngIf="showForm">
+            <h4 *ngIf="!isEditing">{{ 'SETTINGS.ACCOUNTS.ADD_NEW' | translate }}</h4>
+            <h4 *ngIf="isEditing">{{ 'SETTINGS.ACCOUNTS.EDIT' | translate }}</h4>
+            <form [formGroup]="accountForm" (ngSubmit)="onSubmit()">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.CODE' | translate }}</label>
+                        <input type="text" formControlName="code">
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.NAME' | translate }}</label>
+                        <input type="text" formControlName="name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.CATEGORY' | translate }}</label>
+                        <select formControlName="category">
+                            <option *ngFor="let cat of categories" [value]="cat">
+                                {{ 'SETTINGS.ACCOUNTS.CATEGORIES.' + cat.toUpperCase() | translate }}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.REPORT_TYPE' | translate }}</label>
+                        <select formControlName="report_type">
+                            <option value="BS">BS (貸借対照表)</option>
+                            <option value="PL">PL (損益計算書)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.ORDER' | translate }}</label>
+                        <input type="number" formControlName="display_order">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.REPORT_CATEGORY' | translate }}</label>
+                        <input type="text" formControlName="report_category" placeholder="例: 流動資産, 売上高">
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.REPORT_ITEM_NAME' | translate }}</label>
+                        <input type="text" formControlName="report_item_name" placeholder="決算書表示名">
+                    </div>
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.STANDARD_CODE' | translate }}</label>
+                        <input type="text" formControlName="standard_code" placeholder="e-taxコード">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ 'SETTINGS.ACCOUNTS.FORM.PARENT' | translate }}</label>
+                        <select formControlName="parent_entity_id">
+                            <option [ngValue]="null">なし (最上位)</option>
+                            <ng-container *ngFor="let a of allAccounts()">
+                                <option *ngIf="a.is_abstract === 1" [ngValue]="a.entity_id">
+                                    {{ a.code }}: {{ a.name }}
+                                </option>
+                            </ng-container>
+                        </select>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" formControlName="is_abstract" [attr.checked]="accountForm.get('is_abstract')?.value === 1 ? true : null" (change)="accountForm.get('is_abstract')?.setValue($any($event.target).checked ? 1 : 0)">
+                            {{ 'SETTINGS.ACCOUNTS.FORM.IS_ABSTRACT' | translate }}
+                        </label>
+                        <small class="help-text">集計用科目にすると、仕訳で使用できなくなります。</small>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" (click)="onCancel()">{{ 'COMMON.CANCEL' | translate
+                        }}</button>
+                    <button type="submit" class="btn-save" [disabled]="(isClosed$ | async) || !accountForm.valid">{{
+                        'SETTINGS.COMMON.SAVE' |
+                        translate }}</button>
+                </div>
+            </form>
+        </div>
+        <table class="account-table">
+            <thead>
+                <tr>
+                    <th>{{ 'SETTINGS.ACCOUNTS.TABLE.CODE' | translate }}</th>
+                    <th>{{ 'SETTINGS.ACCOUNTS.TABLE.NAME' | translate }}</th>
+                    <th>{{ 'SETTINGS.ACCOUNTS.TABLE.CATEGORY' | translate }}</th>
+                    <th>{{ 'SETTINGS.ACCOUNTS.TABLE.REPORT_CATEGORY' | translate }}</th>
+                    <th>{{ 'SETTINGS.ACCOUNTS.TABLE.ORDER' | translate }}</th>
+                    <th>{{ 'SETTINGS.ACCOUNTS.TABLE.ACTIONS' | translate }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let acc of filteredAccounts()">
+                    <td>{{ acc.code }}</td>
+                    <td>{{ acc.name }}</td>
+                    <td>{{ 'SETTINGS.ACCOUNTS.CATEGORIES.' + acc.category.toUpperCase() | translate }}</td>
+                    <td class="report-category">{{ acc.report_category || '-' }}</td>
+                    <td>{{ acc.display_order }}</td>
+                    <td class="actions">
+                        <button class="btn-icon" (click)="onEdit(acc)" [disabled]="isClosed$ | async">
+                            <span class="material-icons">edit</span>
+                        </button>
+                        <button class="btn-icon btn-delete" (click)="onDelete(acc)" [disabled]="isClosed$ | async">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</div>

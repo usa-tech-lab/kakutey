@@ -1,0 +1,9 @@
+<div class="app-container">
+  <app-sidebar></app-sidebar>
+  <main class="main-content">
+    <div class="closed-banner" *ngIf="isClosed$ | async">
+      ⚠️ 現在選択されている年度は決算済みのため、読み取り専用モードになっています。
+    </div>
+    <router-outlet></router-outlet>
+  </main>
+</div>

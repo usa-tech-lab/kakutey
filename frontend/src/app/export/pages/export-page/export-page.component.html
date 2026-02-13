@@ -1,0 +1,48 @@
+<div class="export-container">
+  <section class="export-section">
+    <div class="header-with-search">
+      <h3>{{ 'EXPORT.TITLE' | translate }}</h3>
+    </div>
+
+    <div class="export-content">
+      <p class="description">{{ 'EXPORT.DESCRIPTION' | translate }}</p>
+
+      <div class="actions-area" *ngIf="!isRunning && !exportedPath">
+        <button class="btn-execute" (click)="onExecute()">
+          <span class="material-icons">download</span>
+          {{ 'EXPORT.EXECUTE' | translate }}
+        </button>
+      </div>
+
+      <div class="status-area" *ngIf="isRunning">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>{{ 'EXPORT.RUNNING' | translate }}</p>
+      </div>
+
+      <div class="result-area" *ngIf="exportedPath">
+        <div class="success-message">
+          <span class="material-icons success-icon">check_circle</span>
+          <span>{{ 'EXPORT.SUCCESS' | translate }}</span>
+        </div>
+        <div class="path-info">
+          <label>{{ 'EXPORT.PATH' | translate }}</label>
+          <code>{{ exportedPath }}</code>
+        </div>
+        <div class="result-actions">
+          <button class="btn-open" (click)="openFolder()">
+            <span class="material-icons">folder_open</span>
+            {{ 'EXPORT.OPEN_FOLDER' | translate }}
+          </button>
+          <button class="btn-reset" (click)="exportedPath = null">
+            {{ 'SETTINGS.COMMON.CANCEL' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="error-area" *ngIf="error">
+        <span class="material-icons error-icon">error</span>
+        <span>{{ error }}</span>
+      </div>
+    </div>
+  </section>
+</div>

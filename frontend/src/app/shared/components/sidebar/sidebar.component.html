@@ -1,0 +1,14 @@
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h2>Kakutey</h2>
+    <app-fiscal-year-selector></app-fiscal-year-selector>
+  </div>
+  <ul class="nav-list">
+    <li *ngFor="let item of menuItems">
+      <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="material-icons">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label | translate }}</span>
+      </a>
+    </li>
+  </ul>
+</nav>
