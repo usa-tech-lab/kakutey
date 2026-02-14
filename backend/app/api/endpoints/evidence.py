@@ -14,7 +14,7 @@ from app.schemas.evidence import EvidenceRead
 from app.services.evidence import get_evidence_response
 from config import UPLOAD_DIR
 from PIL import Image
-import fitz
+import pypdfium2 as pdfium
 from pypdf import PdfWriter, PdfReader
 from app.services.spreadsheet_converter import csv_to_pdf, xlsx_to_pdf
 
@@ -97,13 +97,12 @@ async def get_evidence_thumbnail(eid: int, db: AsyncSession = Depends(get_db)):
 
     out = io.BytesIO()
     if ev.file_type == "application/pdf":
-        doc = fitz.open(path)
-        page = doc.load_page(0)
-        pix = page.get_pixmap()
-        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+        pdf = pdfium.PdfDocument(path)
+        page = pdf[0]
+        img = page.render(scale=2).to_pil()
         img.thumbnail((200, 200))
         img.save(out, format="JPEG")
-        doc.close()
+        pdf.close()
     elif ev.file_type.startswith("image/"):
         img = Image.open(path)
         img.thumbnail((200, 200))
@@ -111,13 +110,12 @@ async def get_evidence_thumbnail(eid: int, db: AsyncSession = Depends(get_db)):
         img.save(out, format="JPEG")
     elif _is_csv(ev.file_type, ev.file_id) or _is_xlsx(ev.file_type):
         pdf_bytes = csv_to_pdf(path) if _is_csv(ev.file_type, ev.file_id) else xlsx_to_pdf(path)
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        page = doc.load_page(0)
-        pix = page.get_pixmap()
-        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+        pdf = pdfium.PdfDocument(pdf_bytes)
+        page = pdf[0]
+        img = page.render(scale=2).to_pil()
         img.thumbnail((200, 200))
         img.save(out, format="JPEG")
-        doc.close()
+        pdf.close()
     else:
         raise HTTPException(400, "Unsupported file type for thumbnail")
 

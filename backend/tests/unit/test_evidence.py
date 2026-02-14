@@ -220,6 +220,29 @@ async def test_xlsx_evidence_thumbnail(client):
 
 
 @pytest.mark.asyncio
+async def test_pdf_evidence_thumbnail(client):
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    pdf_buf = io.BytesIO()
+    c = canvas.Canvas(pdf_buf, pagesize=A4)
+    c.drawString(100, 750, "Test PDF")
+    c.save()
+    pdf_buf.seek(0)
+
+    ev_res = await client.post(
+        "/api/evidence",
+        files={"file": ("test.pdf", pdf_buf, "application/pdf")},
+        data={"display_name": "PDFサムネイル"},
+    )
+    eid = ev_res.json()["entity_id"]
+    response = await client.get(f"/api/evidence/{eid}/thumbnail")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
+    img = Image.open(io.BytesIO(response.content))
+    assert max(img.size) <= 200
+
+
+@pytest.mark.asyncio
 async def test_journal_evidence_preview_with_csv(client):
     acc_res = await client.post("/api/accounts", json={"code": "200", "name": "売上", "category": "revenue", "is_abstract": 0})
     acc_id = acc_res.json()["entity_id"]
