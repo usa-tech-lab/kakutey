@@ -34,7 +34,7 @@ def _log(msg: str):
 def _init_test_db(data_dir: Path):
     """DB初期化: テーブル作成 + e-tax科目シード + Company作成"""
     db_path = data_dir / "kakutey.db"
-    db_url = f"sqlite+aiosqlite:///{db_path}"
+    db_url = f"sqlite+aiosqlite:///{db_path.as_posix()}"
 
     bs_path = str(BACKEND_DIR / "data" / "BScode10_2019.xlsx")
     pl_path = str(BACKEND_DIR / "data" / "PLcode10_2019.xlsx")
@@ -83,7 +83,7 @@ def server(tmp_path):
     server_stderr = None if not capturing else subprocess.PIPE
 
     process = subprocess.Popen(
-        ["uv", "run", "uvicorn", "main:app", "--port", str(TEST_PORT), "--log-level", "warning"],
+        [sys.executable, "-m", "uvicorn", "main:app", "--port", str(TEST_PORT), "--log-level", "warning"],
         env=env,
         cwd=str(BACKEND_DIR),
         stdout=subprocess.PIPE,

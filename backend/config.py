@@ -21,7 +21,7 @@ if DATA_DIR != ".":
 # Define paths relative to DATA_DIR
 # Use absolute paths to avoid issues when running from different locations
 DATABASE_PATH = os.path.abspath(os.path.join(DATA_DIR, "kakutey.db"))
-DATABASE_URL = f"sqlite+aiosqlite:///{DATABASE_PATH}"
+DATABASE_URL = f"sqlite+aiosqlite:///{Path(DATABASE_PATH).as_posix()}"
 UPLOAD_DIR = os.path.abspath(os.path.join(DATA_DIR, "uploads"))
 
 # Ensure upload directory exists

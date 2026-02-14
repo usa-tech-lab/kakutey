@@ -2,6 +2,7 @@ import { app, BrowserWindow, screen, ipcMain, shell } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import { spawn, ChildProcess } from 'child_process';
+import treeKill = require('tree-kill');
 
 let win: BrowserWindow | null = null;
 let backendProcess: ChildProcess | null = null;
@@ -148,9 +149,9 @@ try {
   });
 
   app.on('will-quit', () => {
-    if (backendProcess) {
-      console.log('Killing backend process...');
-      backendProcess.kill();
+    if (backendProcess && backendProcess.pid) {
+      console.log('Killing backend process tree...');
+      treeKill(backendProcess.pid);
     }
   });
 
